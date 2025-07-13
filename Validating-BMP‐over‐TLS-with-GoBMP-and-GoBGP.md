@@ -290,8 +290,6 @@ This file provides visibility into the TLS negotiation, including certificate ex
 
 The complete deployment procedure—including topology bring-up, container initialization, BMP route injection, and TLS traffic inspection—is demonstrated in the following video:
 
-Watch the GoBMP TLS deployment walkthrough
-
 https://github.com/user-attachments/assets/b71ab49f-5f28-4251-b953-68f32b51b341
 
 This video supplements the written steps with a visual reference to validate expected behavior at each stage of the setup.

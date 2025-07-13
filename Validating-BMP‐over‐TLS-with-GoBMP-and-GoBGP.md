@@ -1,20 +1,20 @@
 ## Introduction
 
-This lab environment demonstrates a secure BGP Monitoring Protocol (BMP) deployment using [goBMP](https://github.com/openbmp/gobmp) and [goBGP](https://github.com/osrg/gobgp) with TLS encryption enabled via [stunnel](https://www.stunnel.org/). The purpose is to validate BMP-over-TLS (BMPS) functionality, as proposed in [IETF draft-hmntsharma-bmp-over-tls](https://datatracker.ietf.org/doc/draft-hmntsharma-bmp-over-tls/), in which BMP messages are transported securely over TLS.
+This lab environment demonstrates a secure BGP Monitoring Protocol (BMP) deployment using [GoBMP](https://github.com/openbmp/gobmp) and [GoBGP](https://github.com/osrg/gobgp) with TLS encryption enabled via [stunnel](https://www.stunnel.org/). The purpose is to validate BMP-over-TLS (BMPS) functionality, as proposed in [IETF draft-hmntsharma-bmp-over-tls](https://datatracker.ietf.org/doc/draft-hmntsharma-bmp-over-tls/), in which BMP messages are transported securely over TLS.
 
 [Containerlab](https://containerlab.dev) is used to instantiate the environment, providing a lightweight and reproducible testbed. The topology includes:
 
-* A goBGP container that emits BMP messages
+* A GoBGP container that emits BMP messages
 * An `stunnel` proxy that wraps BMP messages with TLS
-* A goBMP container that receives the secured BMP stream
+* A GoBMP container that receives the secured BMP stream
 
-TLS certificates are mounted into both containers. In this configuration, **only the client (`stunnel`) presents a certificate**, which the server (`goBMP`) validates using a shared CA. This setup implements **one-way TLS authentication**, a common approach where the server does not present a certificate back to the client.
+TLS certificates are mounted into both containers. In this configuration, **only the client (`stunnel`) presents a certificate**, which the server (`GoBMP`) validates using a shared CA. This setup implements **one-way TLS authentication**, a common approach where the server does not present a certificate back to the client.
 
 ---
 
 ## Topology Overview
 
-The environment comprises two Linux containers connected via a virtual Ethernet interface (`eth1`). Traffic flows from goBGP to goBMP through a secured TLS session established using `stunnel`.
+The environment comprises two Linux containers connected via a virtual Ethernet interface (`eth1`). Traffic flows from GoBGP to GoBMP through a secured TLS session established using `stunnel`.
 
 ### Topology YAML Definition
 
@@ -54,7 +54,7 @@ topology:
 
 ### `gobmp` – TLS-Enabled BMP Receiver
 
-The `gobmp` container runs goBMP with support for BMPS. It listens for encrypted BMP messages on port `7001` and optionally mirrors traffic to port `5050`.
+The `gobmp` container runs GoBMP with support for BMPS. It listens for encrypted BMP messages on port `7001` and optionally mirrors traffic to port `5050`.
 
 * **Image**: `ghcr.io/asadarafat/gobmp:v1.0.4-alpha-tls`
 * **IP Address**: `10.1.1.101`
@@ -74,13 +74,13 @@ The `gobmp` container runs goBMP with support for BMPS. It listens for encrypted
 - certs/server.key:/client.key
 ```
 
-Although the file names `client.crt` and `client.key` are used, goBMP operates as the **server** and uses the mounted `ca.crt` to **verify the certificate presented by the TLS client** (`stunnel`).
+Although the file names `client.crt` and `client.key` are used, GoBMP operates as the **server** and uses the mounted `ca.crt` to **verify the certificate presented by the TLS client** (`stunnel`).
 
 ---
 
 ### `gobgp-stunnel` – BMP Sender with TLS Proxy
 
-This container includes both goBGP and `stunnel`. goBGP sends unencrypted BMP messages to a local port, which are then wrapped in TLS and forwarded to goBMP.
+This container includes both GoBGP and `stunnel`. GoBGP sends unencrypted BMP messages to a local port, which are then wrapped in TLS and forwarded to GoBMP.
 
 * **Image**: `ghcr.io/asadarafat/gobgp-stunnel:v3.37.0`
 * **IP Address**: `10.1.1.102`
@@ -123,11 +123,11 @@ sslVersionMax = TLSv1.3
 ciphersuites = TLS_AES_256_GCM_SHA384:TLS_AES_128_GCM_SHA256
 ```
 
-In this configuration, `stunnel` operates as a **TLS client**, receiving BMP from goBGP on port `5001` and securely forwarding it to goBMP at `10.1.1.101:7001`. Certificate verification is enforced using `ca.crt`.
+In this configuration, `stunnel` operates as a **TLS client**, receiving BMP from GoBGP on port `5001` and securely forwarding it to GoBMP at `10.1.1.101:7001`. Certificate verification is enforced using `ca.crt`.
 
 ---
 
-### goBGP Configuration
+### GoBGP Configuration
 
 ```toml
 [global.config]
@@ -146,7 +146,7 @@ In this configuration, `stunnel` operates as a **TLS client**, receiving BMP fro
   peer-as = 65001
 ```
 
-goBGP is configured to emit BMP messages to `127.0.0.1:5001`, which `stunnel` listens on and proxies to goBMP over TLS.
+GoBGP is configured to emit BMP messages to `127.0.0.1:5001`, which `stunnel` listens on and proxies to GoBMP over TLS.
 
 ---
 
@@ -171,7 +171,7 @@ IP addresses are configured using the provided startup scripts.
 | Container        | Role                       | IP Address   | Notes                                            |
 | ---------------- | -------------------------- | ------------ | ------------------------------------------------ |
 | `gobmp`          | BMP-over-TLS receiver      | `10.1.1.101` | Validates client cert using `ca.crt`             |
-| `gobgp-stunnel`  | goBGP + TLS proxy (client) | `10.1.1.102` | Wraps BMP with TLS via `stunnel`                 |
+| `gobgp-stunnel`  | GoBGP + TLS proxy (client) | `10.1.1.102` | Wraps BMP with TLS via `stunnel`                 |
 | TLS Certificates | One-way TLS authentication | Shared       | Identical cert/key/CA used (no server-side auth) |
 
 ---
@@ -192,7 +192,7 @@ Alternatively, the deployment can be initiated using the Containerlab VS Code Ex
 
 ---
 
-### Starting goBMP
+### Starting GoBMP
 
 Access the `gobmp` container via SSH using the default credentials (`admin` / `admin`):
 
@@ -200,7 +200,7 @@ Access the `gobmp` container via SSH using the default credentials (`admin` / `a
 ssh admin@clab-gobmp-tls-gobmp
 ```
 
-Launch goBMP with TLS support:
+Launch GoBMP with TLS support:
 
 ```bash
 ./gobmp --dump console \
@@ -211,7 +211,7 @@ Launch goBMP with TLS support:
         --v=7
 ```
 
-This starts goBMP in foreground mode, displaying real-time logs for incoming BMP messages.
+This starts GoBMP in foreground mode, displaying real-time logs for incoming BMP messages.
 
 ---
 
@@ -231,9 +231,9 @@ stunnel /etc/stunnel/stunnel.conf
 
 ---
 
-### Starting goBGP
+### Starting GoBGP
 
-In the same container (`gobgp-stunnel`), launch goBGP in the background:
+In the same container (`gobgp-stunnel`), launch GoBGP in the background:
 
 ```bash
 gobgpd -f /etc/gobgp/gobgp-bmp-test.conf &
@@ -245,7 +245,7 @@ This allows continued use of the session for subsequent route simulation.
 
 ### Simulating Route Announcements
 
-Execute the following commands to inject routes into the goBGP RIB:
+Execute the following commands to inject routes into the GoBGP RIB:
 
 ```bash
 gobgp global rib add 30.30.30.0/24 -a ipv4
@@ -257,7 +257,7 @@ gobgp global rib add 32.30.30.0/24 -a ipv4
 
 ### Observing BMP Messages
 
-If goBMP is running with `--dump console`, incoming BMP updates will be printed in JSON format. Example output:
+If GoBMP is running with `--dump console`, incoming BMP updates will be printed in JSON format. Example output:
 
 ```json
 {

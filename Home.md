@@ -1,7 +1,7 @@
 
 # goBMP Wiki Home
 
-Welcome to the **goBMP Wiki** — the companion documentation for [`[asadarafat/gobmp](https://github.com/asadarafat/gobmp)`](https://github.com/asadarafat/gobmp), a maintained and feature-enhanced fork of [`[sbezverk/gobmp](https://github.com/sbezverk/gobmp)`](https://github.com/sbezverk/gobmp).
+Welcome to the **goBMP Wiki** — the companion documentation for this repo `[asadarafat/gobmp`, a maintained and feature-enhanced fork of `sbezverk/gobmp`
 
 > 🚨 This fork introduces **BMP-over-TLS (BMPS)** support based on [[draft-hmntsharma-bmp-over-tls](https://datatracker.ietf.org/doc/draft-hmntsharma-bmp-over-tls/02/)](https://datatracker.ietf.org/doc/draft-hmntsharma-bmp-over-tls/02/), enabling secure BGP monitoring across networks — a capability not present in the upstream repo.
 

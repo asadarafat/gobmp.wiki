@@ -32,9 +32,6 @@ topology:
         - certs/server.key:/client.key
       exec:
         - 'bash /opt/gobmp-startup.sh'
-      ports:
-        - 5000:5000
-        - 5050:5050
 
     gobgp-stunnel:
       kind: linux
@@ -121,10 +118,8 @@ key  = /etc/stunnel/server.key
 CAfile = /etc/stunnel/ca.crt
 verify = 2
 requireCert = yes
-options = NO_TLSv1
-options = NO_TLSv1_1
-options = NO_TLSv1_2
-sslVersion = TLSv1.3
+sslVersionMin = TLSv1.3
+sslVersionMax = TLSv1.3 
 ciphersuites = TLS_AES_256_GCM_SHA384:TLS_AES_128_GCM_SHA256
 ```
 
@@ -283,14 +278,12 @@ If GoBMP is running with `--dump console`, incoming BMP updates will be printed 
 
 Using Containerlab’s VS Code Extension or CLI access, encrypted TLS packets on port `7001` can be inspected using VS Code Extension packet capture tools. Presence of TLS handshake and application data confirms successful session establishment.
 
-Deployment Walkthrough Video
+### Deployment Walkthrough Video
 The complete deployment procedure—including topology bring-up, container initialization, BMP route injection, and TLS traffic inspection—is demonstrated in the following video:
 
 ▶️ Watch the GoBMP TLS deployment walkthrough
 
-
-https://github.com/user-attachments/assets/6d8702a5-4afa-4cc9-8c64-a05bc3f3b54c
-
+https://github.com/user-attachments/assets/b71ab49f-5f28-4251-b953-68f32b51b341
 
 
 This video supplements the written steps with a visual reference to validate expected behavior at each stage of the setup.

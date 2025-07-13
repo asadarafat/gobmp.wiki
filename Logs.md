@@ -1,4 +1,4 @@
-## Logs
+## Introduction
 
 This section captures the full test session logs across the three involved components: `stunnel`, `goBGP`, and `goBMP`, demonstrating successful TLS-secured BMP message delivery and processing.
 

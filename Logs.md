@@ -1,6 +1,98 @@
-stunnel
+## Logs
+
+This section captures the full test session logs across the three involved components: `stunnel`, `goBGP`, and `goBMP`, demonstrating successful TLS-secured BMP message delivery and processing.
+
+### stunnel TLS Proxy Initialization
+
+On the **gobgp-stunnel** container:
+
+```bash
+admin@gobgp-stunnel:/$ stunnel /etc/stunnel/stunnel.conf
+```
+
+**Highlights from logs:**
+
+* TLS endpoint configured to accept connections on `0.0.0.0:5001`
+* Certificate: `/etc/stunnel/server.crt`
+* Key: `/etc/stunnel/server.key` (warning: insecure file permissions)
+* Successful TLS handshake with GoBMP (`10.1.1.101:7001`) using cipher suite `TLS_AES_128_GCM_SHA256`
+* Peer verified with certificate subject `CN=bmps-server`
+
+**Log Excerpt:**
 
 ```
+LOG6[ui]: Service [BMPS] (FD=8) bound to 0.0.0.0:5001
+LOG5[0]: Service [BMPS] accepted connection from 127.0.0.1:34988
+LOG5[0]: s_connect: connected 10.1.1.101:7001
+LOG5[0]: Certificate accepted at depth=0: CN=bmps-server
+LOG6[0]: TLS connected: new session negotiated
+LOG6[0]: TLSv1.3 ciphersuite: TLS_AES_128_GCM_SHA256 (128-bit encryption)
+```
+
+---
+
+### 🧠 goBGP Route Advertisement
+
+On the **gobgp-stunnel** container:
+
+```bash
+admin@gobgp-stunnel:/$ gobgpd -f /etc/gobgp/gobgp-bmp-test.conf &
+```
+
+**gobgpd successfully started**, peer `192.0.2.99` added.
+
+```bash
+# Inject IPv4/IPv6 routes:
+gobgp global rib add 30.30.30.0/24 -a ipv4
+gobgp global rib add 31.30.30.0/24 -a ipv4
+gobgp global rib add 32.30.30.0/24 -a ipv4
+gobgp global rib add a5ad::c001/128 -a ipv6
+```
+
+---
+
+### goBMP Receiver (TLS-enabled)
+
+On the **gobmp** container:
+
+```bash
+./gobmp --dump console \
+        --tls-port 7001 \
+        --tls-cert client.crt \
+        --tls-key client.key \
+        --tls-ca ca.crt \
+        --v=7
+```
+
+**Highlights from logs:**
+
+* TLS server started on `[::]:7001`
+* BMP session successfully accepted from `10.1.1.102:35890`
+* Valid BMP Initiation and Route Monitor messages parsed
+* IPv4 prefixes received:
+
+  * `30.30.30.0/24`
+  * `31.30.30.0/24`
+  * `32.30.30.0/24`
+* IPv6 prefix received:
+
+  * `a5ad::c001/128`
+
+**Log Excerpt:**
+
+```
+gobmp: 10:39:07Z {MsgType:74, prefix:30.30.30.0/24}
+gobmp: 10:39:20Z {MsgType:74, prefix:31.30.30.0/24}
+gobmp: 10:39:25Z {MsgType:74, prefix:32.30.30.0/24}
+gobmp: 10:39:40Z {MsgType:76, prefix:a5ad::c001/128}
+```
+
+
+This logging sequence confirms end-to-end operation of **TLS-enabled BMP export** via stunnel between `goBGP` and `goBMP`. All prefixes injected into `gobgp` were successfully received and decoded by `gobmp` over the encrypted channel.
+
+
+### Full logs - stunnel
+```bash
 [suuser@TFOA-clab01 ~]$ ssh admin@clab-gobmp-tls-gobgp-stunnel
 Warning: Permanently added 'clab-gobmp-tls-gobgp-stunnel,3fff:172:20:20::2' (ECDSA) to the list of known hosts.
 admin@clab-gobmp-tls-gobgp-stunnel's password: 
@@ -133,10 +225,6 @@ admin@gobgp-stunnel:/$ stunnel /etc/stunnel/stunnel.conf
 2025.07.13 10:38:47 LOG6[per-day]: Per-day jobs completed in 0 seconds
 2025.07.13 10:38:47 LOG7[per-day]: Waiting 86400 seconds
 2025.07.13 10:38:47 LOG7[per-day]: Waiting 86400 seconds
-
-
-
-
 2025.07.13 10:38:54 LOG7[ui]: Found 1 ready file descriptor(s)
 2025.07.13 10:38:54 LOG7[ui]: Found 1 ready file descriptor(s)
 2025.07.13 10:38:54 LOG7[ui]: FD=4 events=0x2001 revents=0x0
@@ -262,8 +350,8 @@ admin@gobgp-stunnel:/$ stunnel /etc/stunnel/stunnel.conf
 
 ```
 
-goBGP
-```
+### Full logs - goBGP
+```bash
 ssh admin@clab-gobmp-tls-gobgp-stunnel
 [suuser@TFOA-clab01 ~]$ ssh admin@clab-gobmp-tls-gobgp-stunnel
 Warning: Permanently added 'clab-gobmp-tls-gobgp-stunnel,3fff:172:20:20::2' (ECDSA) to the list of known hosts.
@@ -318,8 +406,8 @@ admin@gobgp-stunnel:/$ gobgp global rib add a5ad::c001/128 -a ipv6
 admin@gobgp-stunnel:/$ 
 ```
 
-goBMP
-```
+### Full logs - goBMP
+```bash
 ssh admin@clab-gobmp-tls-gobmp
 [suuser@TFOA-clab01 ~]$ ssh admin@clab-gobmp-tls-gobmp
 Warning: Permanently added 'clab-gobmp-tls-gobmp,3fff:172:20:20::3' (ECDSA) to the list of known hosts.

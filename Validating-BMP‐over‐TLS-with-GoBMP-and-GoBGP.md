@@ -278,6 +278,15 @@ If GoBMP is running with `--dump console`, incoming BMP updates will be printed 
 
 Using Containerlab’s VS Code Extension or CLI access, encrypted TLS packets on port `7001` can be inspected using VS Code Extension packet capture tools. Presence of TLS handshake and application data confirms successful session establishment.
 
+For those interested in analyzing the traffic in detail, a sample packet capture is available:
+
+[Packet-Capture](https://github.com/asadarafat/gobmp/blob/TLS-feature-dev/containerlab/gobmp-tls-part01.pcapng)
+
+This file provides visibility into the TLS negotiation, including certificate exchange, cipher suite selection, and encrypted BMP data transfer.
+
+---
+
+Let me know if you'd like to add a `Wireshark` filter example or screenshot for validation.
 ### Deployment Walkthrough Video
 The complete deployment procedure—including topology bring-up, container initialization, BMP route injection, and TLS traffic inspection—is demonstrated in the following video:
 

@@ -31,7 +31,7 @@ LOG6[0]: TLSv1.3 ciphersuite: TLS_AES_128_GCM_SHA256 (128-bit encryption)
 
 ---
 
-### 🧠 goBGP Route Advertisement
+### goBGP Route Advertisement
 
 On the **gobgp-stunnel** container:
 

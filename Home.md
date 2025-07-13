@@ -9,11 +9,11 @@ Welcome to the **goBMP Wiki** — the companion documentation for this repo [asa
 
 ## Wiki Contents
 
-### (Validating-BMP-over-TLS-with-GoBGP)[https://github.com/asadarafat/gobmp/wiki/Validating-BMP%E2%80%90over%E2%80%90TLS-with-GoBMP-and-GoBGP]
+### [Validating-BMP-over-TLS-with-GoBGP](https://github.com/asadarafat/gobmp/wiki/Validating-BMP%E2%80%90over%E2%80%90TLS-with-GoBMP-and-GoBGP)
 
 A practical guide showing how to test the BMPS capability using a TLS-enabled setup with `GoBGP` and `stunnel`.
 
-### Logs
+### [Logs](https://github.com/asadarafat/gobmp/wiki/Logs)
 
 Captured logs demonstrating successful BMP message transmission over TLS, with session negotiation, certificate verification, and route updates in action.
 
